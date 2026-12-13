@@ -200,7 +200,7 @@
   "moduleExtensions": {
     "//bazel:system_deps.bzl%system_deps": {
       "general": {
-        "bzlTransitiveDigest": "m5aB9sF1ZmiHIAUOgAUx9fhrdgUvhB01CRj+yHUJMc0=",
+        "bzlTransitiveDigest": "vLsCHr/EC27r1e57PrNUQVlYqs6ioYPsFBrYdP9tRtg=",
         "usagesDigest": "c3IFIWQF+5HYYMFtsh8tyQp5yUbha47ERm8oBTB4UWc=",
         "recordedInputs": [],
         "generatedRepoSpecs": {

@@ -25,56 +25,59 @@
  *
  * END_COMMON_COPYRIGHT_HEADER */
 
-#ifndef POLICYKITAGENT_H
-#define POLICYKITAGENT_H
+#ifndef SRC_POLICYKITAGENT_H_
+#define SRC_POLICYKITAGENT_H_
 
-#include <PolkitQt1/Agent/Listener>
-#include <PolkitQt1/Agent/Session>
-#include <PolkitQt1/Details>
+#include <QtCore/qtmetamacros.h>
+#include <polkitqt1-agent-listener.h>
+#include <polkitqt1-identity.h>
 
+#include <QString>
 #include <memory>
 
-namespace LXQtPolicykit
-{
+namespace PolkitQt1::Agent {
+class AsyncResult;
+class Session;
+}  // namespace PolkitQt1::Agent
+
+namespace LXQtPolicykit {
 
 class PolicykitAgentGUI;
 
-class PolicykitAgent : public PolkitQt1::Agent::Listener
-{
-    Q_OBJECT
+class PolicykitAgent : public PolkitQt1::Agent::Listener {
+  Q_OBJECT
 
-public:
-    explicit PolicykitAgent(PolicykitAgentGUI &gui);
-    ~PolicykitAgent() override;
+ public:
+  explicit PolicykitAgent(PolicykitAgentGUI& gui);
+  ~PolicykitAgent() override;
 
-public slots:
-    void initiateAuthentication(const QString &actionId,
-                                const QString &message,
-                                const QString &iconName,
-                                const PolkitQt1::Details &details,
-                                const QString &cookie,
-                                const PolkitQt1::Identity::List &identities,
-                                PolkitQt1::Agent::AsyncResult *result) override;
-    bool initiateAuthenticationFinish() override;
-    void cancelAuthentication() override;
+ public slots:
+  void initiateAuthentication(const QString& actionId, const QString& message,
+                              const QString& iconName,
+                              const PolkitQt1::Details& details,
+                              const QString& cookie,
+                              const PolkitQt1::Identity::List& identities,
+                              PolkitQt1::Agent::AsyncResult* result) override;
+  bool initiateAuthenticationFinish() override;
+  void cancelAuthentication() override;
 
-private:
-    void startSession(int identityIndex);
-    void stopSession();
-    void finishAuthentication();
-    void request(const QString &request, bool echo);
-    void completed(bool gainedAuthorization);
-    void showError(const QString &text);
-    void showInfo(const QString &text);
+ private:
+  void startSession(int identityIndex);
+  void stopSession();
+  void finishAuthentication();
+  void request(const QString& request, bool echo);
+  void completed(bool gainedAuthorization);
+  void showError(const QString& text);
+  void showInfo(const QString& text);
 
-    PolicykitAgentGUI &m_gui;
-    std::unique_ptr<PolkitQt1::Agent::AsyncResult> m_result;
-    PolkitQt1::Agent::Session *m_session = nullptr;
-    PolkitQt1::Identity::List m_identities;
-    QString m_cookie;
-    bool m_infoShown = false;
+  PolicykitAgentGUI& m_gui;
+  std::unique_ptr<PolkitQt1::Agent::AsyncResult> m_result;
+  PolkitQt1::Agent::Session* m_session = nullptr;
+  PolkitQt1::Identity::List m_identities;
+  QString m_cookie;
+  bool m_infoShown = false;
 };
 
-} // namespace LXQtPolicykit
+}  // namespace LXQtPolicykit
 
-#endif
+#endif  // SRC_POLICYKITAGENT_H_

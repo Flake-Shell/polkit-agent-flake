@@ -7,10 +7,11 @@ def _system_cc_library_impl(ctx):
     return [CcInfo(
         compilation_context = cc_common.create_compilation_context(
             headers = depset(ctx.files.hdrs),
-            system_includes = depset(ctx.attr.system_includes + [
+            direct_public_headers = ctx.files.hdrs,
+            system_includes = depset([
                 ctx.label.workspace_root + "/" + directory
                 for directory in ctx.attr.repo_includes
-            ]),
+            ] + ctx.attr.system_includes),
             defines = depset(ctx.attr.defines),
         ),
         linking_context = cc_common.create_linking_context(

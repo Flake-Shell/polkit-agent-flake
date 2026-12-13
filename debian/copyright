@@ -8,7 +8,7 @@ Copyright: 2011-2012 Razor team
            2026 Flake Shell contributors
 License: LGPL-2.1+
 
-Files: src/AuthenticationDialog.qml src/Md3Button.qml
+Files: res/ui/AuthenticationDialog.qml res/ui/Md3Button.qml
 Copyright: 2026 MarcusPy827
 License: LGPL-2.1+
 

@@ -1,5 +1,6 @@
 """Build actions for the agent's Qt meta-objects, QML and translations."""
 
+load("@rules_cc//cc/common:cc_common.bzl", "cc_common")
 load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
 
 def _tool(name):
@@ -11,7 +12,9 @@ def _tool(name):
 
 def _moc_impl(ctx):
     headers = ctx.files.headers
-    compilation = ctx.attr.sdk[CcInfo].compilation_context
+    compilation = cc_common.merge_cc_infos(
+        cc_infos = [dep[CcInfo] for dep in ctx.attr.deps],
+    ).compilation_context
     sources = []
     metadata = []
     for header in headers:
@@ -49,7 +52,7 @@ qt_moc = rule(
     implementation = _moc_impl,
     attrs = {
         "headers": attr.label_list(allow_files = [".h"], mandatory = True),
-        "sdk": attr.label(providers = [CcInfo], mandatory = True),
+        "deps": attr.label_list(providers = [CcInfo], mandatory = True),
         "_moc": _tool("moc"),
     },
 )
@@ -58,11 +61,21 @@ def _qml_module_impl(ctx):
     uri = ctx.attr.uri
     directory = uri.replace(".", "/")
     prefix = "/qt/qml/" + directory + "/"
-    sources = []
-    for file in ctx.files.qml_files:
-        source = ctx.actions.declare_file(directory + "/" + file.basename)
-        ctx.actions.symlink(output = source, target_file = file)
-        sources.append(source)
+    sources = [
+        ctx.actions.declare_file(directory + "/" + file.basename)
+        for file in ctx.files.qml_files
+    ]
+    qmldir = ctx.actions.declare_file(directory + "/qmldir")
+    module_sources = [ctx.file.qmldir] + ctx.files.qml_files
+
+    # Qt resolves symlinks before looking for the module's generated .qmltypes.
+    ctx.actions.run_shell(
+        command = 'directory="$1"; shift; cp -- "$@" "$directory"',
+        arguments = [qmldir.dirname] + [file.path for file in module_sources],
+        inputs = module_sources,
+        outputs = [qmldir] + sources,
+        mnemonic = "QtStageQmlModule",
+    )
     qmltypes = ctx.actions.declare_file(directory + "/" + ctx.label.name + ".qmltypes")
     registration = ctx.actions.declare_file(ctx.label.name + "_registrations.cpp")
     ctx.actions.run(
@@ -81,44 +94,25 @@ def _qml_module_impl(ctx):
         mnemonic = "QtRegisterQmlTypes",
     )
 
-    qmldir = ctx.actions.declare_file(directory + "/qmldir")
-    ctx.actions.write(qmldir, "\n".join([
-        "module " + uri,
-        "typeinfo " + qmltypes.basename,
-        "prefer :" + prefix,
-        "depends QtQuick",
-    ] + [
-        "{0} 1.0 {1}".format(file.basename[:-4], file.basename)
-        for file in sources
-    ]) + "\n")
-
-    qrc = ctx.actions.declare_file(ctx.label.name + ".qrc")
-    resource_inputs = [qmldir] + sources
-    ctx.actions.write(qrc, "\n".join([
-        '<RCC><qresource prefix="{}">'.format(prefix),
-    ] + [
-        '<file alias="{0}">{1}/{0}</file>'.format(file.basename, directory)
-        for file in resource_inputs
-    ] + ["</qresource></RCC>", ""]))
+    qrc = ctx.file.qrc
+    resource_inputs = [qrc] + module_sources
 
     resources = ctx.actions.declare_file(ctx.label.name + "_resources.cpp")
     ctx.actions.run(
         executable = ctx.file._rcc,
         arguments = ["--format-version", "1", "--name", ctx.label.name, "-o", resources.path, qrc.path],
-        inputs = resource_inputs + ctx.files.qml_files + [qrc],
+        inputs = resource_inputs,
         outputs = [resources],
         mnemonic = "QtCompileResources",
     )
 
-    qml_inputs = resource_inputs + ctx.files.qml_files + [qrc, qmltypes]
+    qml_inputs = [qmldir, qmltypes] + sources
     compiled = []
     for file in sources:
         output = ctx.actions.declare_file(file.basename[:-4] + "_qml.cpp")
         ctx.actions.run(
             executable = ctx.file._cachegen,
             arguments = [
-                "--resource",
-                qrc.path,
                 "--resource-path",
                 prefix + file.basename,
                 "-I",
@@ -146,7 +140,7 @@ def _qml_module_impl(ctx):
             "-o",
             loader.path,
         ] + [prefix + file.basename for file in sources],
-        inputs = qml_inputs,
+        inputs = resource_inputs,
         outputs = [loader],
         mnemonic = "QtQmlCacheLoader",
     )
@@ -161,8 +155,6 @@ def _qml_module_impl(ctx):
             "0",
             "--json",
             lint_report.path,
-            "--resource",
-            qrc.path,
             "-I",
             ctx.bin_dir.path,
         ] + [file.path for file in sources],
@@ -181,6 +173,8 @@ qt_qml_module = rule(
     implementation = _qml_module_impl,
     attrs = {
         "metadata": attr.label(allow_single_file = [".json"], mandatory = True),
+        "qrc": attr.label(allow_single_file = [".qrc"], mandatory = True),
+        "qmldir": attr.label(allow_single_file = True, mandatory = True),
         "qml_files": attr.label_list(allow_files = [".qml"], mandatory = True),
         "uri": attr.string(mandatory = True),
         "_cachegen": _tool("qmlcachegen"),

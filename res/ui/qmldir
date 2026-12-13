@@ -1,0 +1,7 @@
+module LXQt.Policykit
+typeinfo policykit_qml.qmltypes
+prefer :/qt/qml/LXQt/Policykit/
+depends QtQuick
+AuthenticationDialog 1.0 AuthenticationDialog.qml
+Md3Button 1.0 Md3Button.qml
+Md3Palette 1.0 Md3Palette.qml

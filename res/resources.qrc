@@ -1,0 +1,8 @@
+<RCC>
+  <qresource prefix="/qt/qml/LXQt/Policykit">
+    <file alias="qmldir">ui/qmldir</file>
+    <file alias="AuthenticationDialog.qml">ui/AuthenticationDialog.qml</file>
+    <file alias="Md3Button.qml">ui/Md3Button.qml</file>
+    <file alias="Md3Palette.qml">ui/Md3Palette.qml</file>
+  </qresource>
+</RCC>

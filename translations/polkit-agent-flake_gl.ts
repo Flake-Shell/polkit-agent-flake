@@ -4,28 +4,28 @@
 <context>
     <name>LXQtPolicykit::PolicykitAgent</name>
     <message>
-        <location filename="../src/policykitagent.cpp" line="86"/>
-        <location filename="../src/policykitagent.cpp" line="199"/>
+        <location filename="../src/policykitagent.cc" line="86"/>
+        <location filename="../src/policykitagent.cc" line="199"/>
         <source>PolicyKit Information</source>
         <translation>Información de PolicyKit</translation>
     </message>
     <message>
-        <location filename="../src/policykitagent.cpp" line="83"/>
+        <location filename="../src/policykitagent.cc" line="83"/>
         <source>Another authentication is in progress. Please try again later.</source>
         <translation>Xa está en curso un proceso de autenticación. Ténteo de novo máis adiante.</translation>
     </message>
     <message>
-        <location filename="../src/policykitagent.cpp" line="174"/>
+        <location filename="../src/policykitagent.cc" line="174"/>
         <source>Authentication failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/policykitagent.cpp" line="176"/>
+        <location filename="../src/policykitagent.cc" line="176"/>
         <source>Authorization Failed</source>
         <translation>Produciuse un fallo no proceso de autorización</translation>
     </message>
     <message>
-        <location filename="../src/policykitagent.cpp" line="190"/>
+        <location filename="../src/policykitagent.cc" line="190"/>
         <source>PolicyKit Error</source>
         <translation>Produciuse un erro de PolicyKit</translation>
     </message>
@@ -44,7 +44,7 @@
     </message>
     <message>
         <location filename="../src/policykitagentgui.ui" line="65"/>
-        <location filename="../src/policykitagentgui.cpp" line="74"/>
+        <location filename="../src/policykitagentgui.cc" line="74"/>
         <source>Password:</source>
         <translation>Contrasinal:</translation>
     </message>

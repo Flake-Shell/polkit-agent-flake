@@ -3,9 +3,9 @@ load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
 load("//bazel:qt.bzl", "qt_moc", "qt_qml_module", "qt_translations")
 
 _CPP = [
-    "src/main.cpp",
-    "src/policykitagent.cpp",
-    "src/policykitagentgui.cpp",
+    "src/main.cc",
+    "src/policykitagent.cc",
+    "src/policykitagentgui.cc",
 ]
 
 _HEADERS = [
@@ -14,17 +14,22 @@ _HEADERS = [
 ]
 
 _QML = [
-    "src/AuthenticationDialog.qml",
-    "src/Md3Button.qml",
-    "src/Md3Palette.qml",
+    "res/ui/AuthenticationDialog.qml",
+    "res/ui/Md3Button.qml",
+    "res/ui/Md3Palette.qml",
 ]
 
-_SDK = "@system_deps//:sdk"
+_MOC_DEPS = [
+    "@system_deps//:polkit_qt",
+    "@system_deps//:qt_core",
+    "@system_deps//:qt_qml",
+    "@system_deps//:qt_qml_integration",
+]
 
 qt_moc(
     name = "meta_objects",
     headers = _HEADERS,
-    sdk = _SDK,
+    deps = _MOC_DEPS,
 )
 
 filegroup(
@@ -37,6 +42,8 @@ qt_qml_module(
     name = "policykit_qml",
     metadata = ":meta_object_json",
     qml_files = _QML,
+    qmldir = "res/ui/qmldir",
+    qrc = "res/resources.qrc",
     uri = "LXQt.Policykit",
 )
 
@@ -57,10 +64,14 @@ cc_binary(
         ":meta_objects",
         ":policykit_qml",
     ],
-    copts = ["-pthread"],
     data = [":translations"],
     includes = ["src"],
-    deps = [_SDK],
+    deps = _MOC_DEPS + [
+        "@system_deps//:lxqt",
+        "@system_deps//:qt_dbus",
+        "@system_deps//:qt_gui",
+        "@system_deps//:qt_quick",
+    ],
 )
 
 genrule(

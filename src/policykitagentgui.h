@@ -25,97 +25,106 @@
  *
  * END_COMMON_COPYRIGHT_HEADER */
 
-#ifndef POLICYKITAGENTGUI_H
-#define POLICYKITAGENTGUI_H
+#ifndef SRC_POLICYKITAGENTGUI_H_
+#define SRC_POLICYKITAGENTGUI_H_
 
+#include <QtCore/qcontainerfwd.h>
+#include <QtCore/qlist.h>
+#include <QtCore/qmap.h>
+#include <QtCore/qtmetamacros.h>
+#include <QtQmlIntegration/qqmlintegration.h>
+
+#include <QObject>
 #include <QQmlEngine>
-#include <QStringList>
-#include <QVariantMap>
-
+#include <QString>
+#include <Qt>
+#include <QtTypes>
 #include <memory>
 
 class QQuickWindow;
 
-namespace LXQtPolicykit
-{
+namespace LXQtPolicykit {
 
-class PolicykitAgentGUI : public QObject
-{
-    Q_OBJECT
-    QML_ELEMENT
-    QML_UNCREATABLE("Owned by the authentication agent")
-    Q_PROPERTY(Qt::LayoutDirection layoutDirection READ layoutDirection NOTIFY layoutDirectionChanged)
-    Q_PROPERTY(QVariantMap panelColors READ panelColors NOTIFY panelColorsChanged)
-    Q_PROPERTY(QString message READ message NOTIFY authenticationChanged)
-    Q_PROPERTY(QStringList identities READ identities NOTIFY authenticationChanged)
-    Q_PROPERTY(int identityIndex READ identityIndex NOTIFY identityChanged)
-    Q_PROPERTY(QString prompt READ prompt NOTIFY promptChanged)
-    Q_PROPERTY(bool echo READ echo NOTIFY promptChanged)
-    Q_PROPERTY(bool awaitingResponse READ awaitingResponse NOTIFY promptChanged)
-    Q_PROPERTY(QString noticeTitle READ noticeTitle NOTIFY noticeChanged)
-    Q_PROPERTY(QString noticeText READ noticeText NOTIFY noticeChanged)
-    Q_PROPERTY(bool finalNotice READ finalNotice NOTIFY noticeChanged)
+class PolicykitAgentGUI : public QObject {
+  Q_OBJECT
+  QML_ELEMENT
+  QML_UNCREATABLE("Owned by the authentication agent")
+  Q_PROPERTY(Qt::LayoutDirection layoutDirection READ layoutDirection NOTIFY
+                 layoutDirectionChanged)
+  Q_PROPERTY(QVariantMap panelColors READ panelColors NOTIFY panelColorsChanged)
+  Q_PROPERTY(QString message READ message NOTIFY authenticationChanged)
+  Q_PROPERTY(
+      QStringList identities READ identities NOTIFY authenticationChanged)
+  Q_PROPERTY(int identityIndex READ identityIndex NOTIFY identityChanged)
+  Q_PROPERTY(QString prompt READ prompt NOTIFY promptChanged)
+  Q_PROPERTY(bool echo READ echo NOTIFY promptChanged)
+  Q_PROPERTY(bool awaitingResponse READ awaitingResponse NOTIFY promptChanged)
+  Q_PROPERTY(QString noticeTitle READ noticeTitle NOTIFY noticeChanged)
+  Q_PROPERTY(QString noticeText READ noticeText NOTIFY noticeChanged)
+  Q_PROPERTY(bool finalNotice READ finalNotice NOTIFY noticeChanged)
 
-public:
-    PolicykitAgentGUI();
-    ~PolicykitAgentGUI() override;
+ public:
+  PolicykitAgentGUI();
+  ~PolicykitAgentGUI() override;
 
-    bool isValid() const;
-    void begin(const QString &message, const QStringList &identities, int identityIndex);
-    void setPrompt(const QString &text, bool echo);
-    void clearPrompt();
-    void setNotice(const QString &title, const QString &text, bool finalNotice = false);
-    void selectIdentity(int index);
-    void showBusy(const QString &title, const QString &text);
-    void hide();
+  bool isValid() const;
+  void begin(const QString& message, const QStringList& identities,
+             int identityIndex);
+  void setPrompt(const QString& text, bool echo);
+  void clearPrompt();
+  void setNotice(const QString& title, const QString& text,
+                 bool finalNotice = false);
+  void selectIdentity(int index);
+  void showBusy(const QString& title, const QString& text);
+  void hide();
 
-    Qt::LayoutDirection layoutDirection() const;
-    const QVariantMap &panelColors() const { return m_panelColors; }
-    const QString &message() const { return m_message; }
-    const QStringList &identities() const { return m_identities; }
-    int identityIndex() const { return m_identityIndex; }
-    const QString &prompt() const { return m_prompt; }
-    bool echo() const { return m_echo; }
-    bool awaitingResponse() const { return m_awaitingResponse; }
-    const QString &noticeTitle() const { return m_noticeTitle; }
-    const QString &noticeText() const { return m_noticeText; }
-    bool finalNotice() const { return m_finalNotice; }
+  Qt::LayoutDirection layoutDirection() const;
+  const QVariantMap& panelColors() const { return m_panelColors; }
+  const QString& message() const { return m_message; }
+  const QStringList& identities() const { return m_identities; }
+  int identityIndex() const { return m_identityIndex; }
+  const QString& prompt() const { return m_prompt; }
+  bool echo() const { return m_echo; }
+  bool awaitingResponse() const { return m_awaitingResponse; }
+  const QString& noticeTitle() const { return m_noticeTitle; }
+  const QString& noticeText() const { return m_noticeText; }
+  bool finalNotice() const { return m_finalNotice; }
 
-    Q_INVOKABLE void submit(const QString &response);
-    Q_INVOKABLE void chooseIdentity(int index);
-    Q_INVOKABLE void dismiss();
+  Q_INVOKABLE void submit(const QString& response);
+  Q_INVOKABLE void chooseIdentity(int index);
+  Q_INVOKABLE void dismiss();
 
-signals:
-    void layoutDirectionChanged();
-    void panelColorsChanged();
-    void authenticationChanged();
-    void identityChanged();
-    void promptChanged();
-    void noticeChanged();
-    void authenticationBusy(const QString &title, const QString &text);
-    void responseSubmitted(const QString &response);
-    void identitySelected(int index);
-    void dismissed();
+ signals:
+  void layoutDirectionChanged();
+  void panelColorsChanged();
+  void authenticationChanged();
+  void identityChanged();
+  void promptChanged();
+  void noticeChanged();
+  void authenticationBusy(const QString& title, const QString& text);
+  void responseSubmitted(const QString& response);
+  void identitySelected(int index);
+  void dismissed();
 
-private:
-    Q_SLOT void refreshPanelColors();
-    void show();
+ private:
+  Q_SLOT void refreshPanelColors();
+  void show();
 
-    QVariantMap m_panelColors;
-    quint64 m_themeRequest = 0;
-    QString m_message;
-    QStringList m_identities;
-    int m_identityIndex = -1;
-    QString m_prompt;
-    bool m_echo = false;
-    bool m_awaitingResponse = false;
-    QString m_noticeTitle;
-    QString m_noticeText;
-    bool m_finalNotice = false;
-    QQmlEngine m_engine;
-    std::unique_ptr<QQuickWindow> m_window;
+  QVariantMap m_panelColors;
+  quint64 m_themeRequest = 0;
+  QString m_message;
+  QStringList m_identities;
+  int m_identityIndex = -1;
+  QString m_prompt;
+  bool m_echo = false;
+  bool m_awaitingResponse = false;
+  QString m_noticeTitle;
+  QString m_noticeText;
+  bool m_finalNotice = false;
+  QQmlEngine m_engine;
+  std::unique_ptr<QQuickWindow> m_window;
 };
 
-} // namespace LXQtPolicykit
+}  // namespace LXQtPolicykit
 
-#endif
+#endif  // SRC_POLICYKITAGENTGUI_H_
