@@ -25,93 +25,190 @@
  *
  * END_COMMON_COPYRIGHT_HEADER */
 
-#include <QIcon>
 #include "policykitagentgui.h"
-#include <unistd.h>
+
+#include <QColor>
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusMetaType>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
+#include <QDBusServiceWatcher>
+#include <QGuiApplication>
+#include <QQmlComponent>
+#include <QQuickWindow>
+
+#include <utility>
+
+namespace
+{
+
+const auto panelService = QStringLiteral("cc.charofstring.HuskyPanel");
+const auto themePath = QStringLiteral("/cc/charofstring/HuskyPanel/Theme");
+const auto themeInterface = QStringLiteral("cc.charofstring.HuskyPanel.Theme");
+using PanelColors = QMap<QString, QString>;
+
+}
 
 namespace LXQtPolicykit
 {
 
-
-PolicykitAgentGUI::PolicykitAgentGUI(const QString &actionId,
-                                     const QString &message,
-                                     const QString &iconName,
-                                     const PolkitQt1::Details &details,
-                                     const PolkitQt1::Identity::List &identities)
-   : QDialog(nullptr, Qt::WindowStaysOnTopHint)
+PolicykitAgentGUI::PolicykitAgentGUI()
 {
-    setupUi(this);
-    Q_UNUSED(actionId);
-    Q_UNUSED(details); // it seems too confusing for end user (=me)
-
-    messageLabel->setText(message);
-    QIcon icon = QIcon::fromTheme(iconName);
-    if (icon.isNull())
-        icon = QIcon::fromTheme(QStringLiteral("dialog-question"));
-    iconLabel->setPixmap(icon.pixmap(64, 64));
-
-    const uid_t current_uid = getuid();
-    int current_user_index = -1;
-    for (const PolkitQt1::Identity& identity : identities)
+    connect(qGuiApp, &QGuiApplication::layoutDirectionChanged, this, &PolicykitAgentGUI::layoutDirectionChanged);
+    QQmlEngine::setObjectOwnership(this, QQmlEngine::CppOwnership);
+    QQmlComponent component(&m_engine);
+    component.loadFromModule(QStringLiteral("LXQt.Policykit"), QStringLiteral("AuthenticationDialog"));
+    std::unique_ptr<QObject> root(
+        component.createWithInitialProperties({{QStringLiteral("controller"), QVariant::fromValue(this)}}));
+    if (auto *window = qobject_cast<QQuickWindow *>(root.get()))
     {
-        const int i = identityComboBox->count(); // index of the added item
-        identityComboBox->addItem(identity.toString());
-        PolkitQt1::UnixUserIdentity const * const u_id = static_cast<const PolkitQt1::UnixUserIdentity *>(&identity);
-        if (u_id != nullptr && u_id->uid() == current_uid)
-            current_user_index = i;
+        m_window.reset(window);
+        root.release();
+
+        qDBusRegisterMetaType<PanelColors>();
+        auto bus = QDBusConnection::sessionBus();
+        bus.connect(panelService, themePath, themeInterface, QStringLiteral("Changed"),
+                    this, SLOT(refreshPanelColors()));
+        auto *watcher = new QDBusServiceWatcher(panelService, bus, QDBusServiceWatcher::WatchForOwnerChange, this);
+        connect(watcher, &QDBusServiceWatcher::serviceOwnerChanged, this, &PolicykitAgentGUI::refreshPanelColors);
+        refreshPanelColors();
     }
-    if (current_user_index != -1)
-        identityComboBox->setCurrentIndex(current_user_index);
-    connect(identityComboBox, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this, &PolicykitAgentGUI::onIdentityChanged);
-    passwordEdit->setFocus(Qt::OtherFocusReason);
+    else
+    {
+        qWarning().noquote() << component.errorString();
+    }
 }
 
 PolicykitAgentGUI::~PolicykitAgentGUI() = default;
 
-void PolicykitAgentGUI::setPromptLabel(const QString &text)
+bool PolicykitAgentGUI::isValid() const
 {
-    if (QString::compare(text.trimmed(), QLatin1StringView("Password:"), Qt::CaseInsensitive) == 0)
-        promptLabel->setText(QCoreApplication::translate("PolicykitAgentGUI", "Password:"));
-    else
-        promptLabel->setText(text);
+    return bool(m_window);
 }
 
-void PolicykitAgentGUI::setPrompt(const PolkitQt1::Identity &identity, const QString &text, bool echo)
+Qt::LayoutDirection PolicykitAgentGUI::layoutDirection() const
 {
-    const int ix = identityComboBox->findText(identity.toString());
-    if (ix != -1)
-    {
-        identityComboBox->setItemData(ix, text, RolePromptText);
-        identityComboBox->setItemData(ix, echo, RolePromptEcho);
+    return QGuiApplication::layoutDirection();
+}
 
-        if (ix == identityComboBox->currentIndex())
+void PolicykitAgentGUI::refreshPanelColors()
+{
+    const auto request = ++m_themeRequest;
+    const auto message = QDBusMessage::createMethodCall(panelService, themePath, themeInterface,
+                                                        QStringLiteral("GetColors"));
+    auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(message), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, request](QDBusPendingCallWatcher *call)
+    {
+        const QDBusPendingReply<PanelColors> reply = *call;
+        call->deleteLater();
+        if (request != m_themeRequest)
+            return;
+
+        QVariantMap colors;
+        if (!reply.isError())
         {
-            setPromptLabel(text);
-            passwordEdit->setEchoMode(echo ? QLineEdit::Normal : QLineEdit::Password);
+            const auto panelColors = reply.value();
+            for (auto it = panelColors.cbegin(); it != panelColors.cend(); ++it)
+            {
+                const auto color = QColor::fromString(it.value());
+                if (color.isValid() && color.alpha() == 255)
+                    colors.insert(it.key(), color);
+            }
         }
+        if (m_panelColors != colors)
+        {
+            m_panelColors = std::move(colors);
+            emit panelColorsChanged();
+        }
+    });
+}
+
+void PolicykitAgentGUI::begin(const QString &message, const QStringList &identities, int identityIndex)
+{
+    m_message = message;
+    m_identities = identities;
+    selectIdentity(identityIndex);
+    clearPrompt();
+    setNotice({}, {});
+    emit authenticationChanged();
+}
+
+void PolicykitAgentGUI::setPrompt(const QString &text, bool echo)
+{
+    m_prompt = text.trimmed().compare(QLatin1StringView("Password:"), Qt::CaseInsensitive) == 0
+        ? QCoreApplication::translate("PolicykitAgentGUI", "Password:")
+        : text;
+    m_echo = echo;
+    m_awaitingResponse = true;
+    emit promptChanged();
+    show();
+}
+
+void PolicykitAgentGUI::clearPrompt()
+{
+    m_awaitingResponse = false;
+    m_echo = false;
+    m_prompt.clear();
+    emit promptChanged();
+}
+
+void PolicykitAgentGUI::setNotice(const QString &title, const QString &text, bool finalNotice)
+{
+    m_noticeTitle = title;
+    m_noticeText = text;
+    m_finalNotice = finalNotice;
+    emit noticeChanged();
+    if (!m_noticeTitle.isEmpty())
+        show();
+}
+
+void PolicykitAgentGUI::selectIdentity(int index)
+{
+    m_identityIndex = index;
+    emit identityChanged();
+}
+
+void PolicykitAgentGUI::showBusy(const QString &title, const QString &text)
+{
+    show();
+    emit authenticationBusy(title, text);
+}
+
+void PolicykitAgentGUI::submit(const QString &response)
+{
+    if (!m_awaitingResponse || m_finalNotice)
+        return;
+
+    clearPrompt();
+    emit responseSubmitted(response);
+}
+
+void PolicykitAgentGUI::chooseIdentity(int index)
+{
+    if (!m_finalNotice && index >= 0 && index < m_identities.size() && index != m_identityIndex)
+        emit identitySelected(index);
+}
+
+void PolicykitAgentGUI::dismiss()
+{
+    emit dismissed();
+}
+
+void PolicykitAgentGUI::show()
+{
+    if (!m_window->isVisible())
+    {
+        m_window->show();
+        m_window->raise();
+        m_window->requestActivate();
     }
 }
 
-QString PolicykitAgentGUI::identity()
+void PolicykitAgentGUI::hide()
 {
-    Q_ASSERT(identityComboBox->currentIndex() != -1);
-    return identityComboBox->currentText();
+    clearPrompt();
+    m_window->hide();
 }
 
-QString PolicykitAgentGUI::response() {
-  QString response = passwordEdit->text();
-  passwordEdit->setText(QString());
-  return response;
-}
-
-void PolicykitAgentGUI::onIdentityChanged(int index)
-{
-    QVariant text = identityComboBox->itemData(index, RolePromptText);
-    QVariant echo = identityComboBox->itemData(index, RolePromptEcho);
-    if (text != QVariant{})
-        setPromptLabel(text.toString());
-    if (echo != QVariant{})
-        passwordEdit->setEchoMode(echo.toBool() ? QLineEdit::Normal : QLineEdit::Password);
-}
-
-} // namespace
+} // namespace LXQtPolicykit

@@ -9,7 +9,6 @@ project(lxqt-policykit-agent)
 include(GNUInstallDirs)
 
 set(CMAKE_AUTOMOC ON)
-set(CMAKE_AUTOUIC ON)
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
@@ -25,8 +24,7 @@ set(POLKIT_AGENT_BINARY_DIR "${CMAKE_INSTALL_BINDIR}" CACHE FILEPATH "Directory 
 set(LXQT_MINIMUM_VERSION "2.5.0")
 set(QT_MINIMUM_VERSION "6.10.0")
 
-find_package(Qt6  ${QT_MINIMUM_VERSION} COMPONENTS REQUIRED LinguistTools)
-find_package(Qt6Widgets ${QT_MINIMUM_VERSION} REQUIRED)
+find_package(Qt6 ${QT_MINIMUM_VERSION} REQUIRED COMPONENTS DBus LinguistTools Quick QuickControls2 Widgets)
 find_package(lxqt ${LXQT_MINIMUM_VERSION} REQUIRED)
 find_package(PolkitQt6-1 REQUIRED)
 message(STATUS "Building with Qt${Qt6Core_VERSION}")
@@ -66,9 +64,7 @@ set(lxqt-policykit-agent_H
     src/policykitagentgui.h
 )
 
-set(lxqt-policykit-agent_UI
-    src/policykitagentgui.ui
-)
+set(authentication_dialog src/AuthenticationDialog.qml)
 
 # Translations **********************************
 include(LXQtTranslate)
@@ -79,7 +75,7 @@ lxqt_translate_ts(lxqt-policykit-agent_QM_FILES
     SOURCES
         ${lxqt-policykit-agent_H}
         ${lxqt-policykit-agent_SRCS}
-        ${lxqt-policykit-agent_UI}
+        ${authentication_dialog}
     INSTALL_DIR
         "${LXQT_TRANSLATIONS_DIR}/${PROJECT_NAME}"
 )
@@ -89,12 +85,31 @@ lxqt_app_translation_loader(QM_LOADER ${PROJECT_NAME})
 
 add_executable(lxqt-policykit-agent
     ${lxqt-policykit-agent_SRCS}
-    ${lxqt-policykit-agent_MOCS}
+    ${lxqt-policykit-agent_H}
     ${lxqt-policykit-agent_QM_FILES}
     ${QM_LOADER}
 )
 
-target_link_libraries(lxqt-policykit-agent
+set(authentication_qml
+    ${authentication_dialog}
+    src/Md3Button.qml
+    src/Md3Palette.qml
+)
+foreach(qml_file IN LISTS authentication_qml)
+    get_filename_component(qml_name "${qml_file}" NAME)
+    set_source_files_properties("${qml_file}" PROPERTIES QT_RESOURCE_ALIAS "${qml_name}")
+endforeach()
+qt_add_qml_module(lxqt-policykit-agent
+    URI LXQt.Policykit
+    RESOURCE_PREFIX /qt/qml
+    QML_FILES ${authentication_qml}
+)
+target_include_directories(lxqt-policykit-agent PRIVATE src)
+
+target_link_libraries(lxqt-policykit-agent PRIVATE
+    Qt6::DBus
+    Qt6::Quick
+    Qt6::QuickControls2
     Qt6::Widgets
     lxqt
     ${POLKITQT-1_CORE_LIBRARY}

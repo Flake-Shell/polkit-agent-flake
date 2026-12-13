@@ -4,7 +4,8 @@
 ## Installing
 ### Compiling sources
 
-Runtime dependencies are polkit-qt6 and [liblxqt](https://github.com/lxqt/liblxqt).
+Runtime dependencies are polkit-qt6, Qt Quick (including Qt Quick Controls and Layouts),
+and [liblxqt](https://github.com/lxqt/liblxqt).
 Additional build dependencies are CMake and optionally Git to pull latest VCS
 checkouts.
 

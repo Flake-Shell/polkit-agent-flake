@@ -28,15 +28,11 @@
 #ifndef POLICYKITAGENT_H
 #define POLICYKITAGENT_H
 
-#define POLKIT_AGENT_I_KNOW_API_IS_SUBJECT_TO_CHANGE 1
-
 #include <PolkitQt1/Agent/Listener>
 #include <PolkitQt1/Agent/Session>
 #include <PolkitQt1/Details>
-#include <PolkitQt1/Identity>
 
-#include <QApplication>
-#include <QHash>
+#include <memory>
 
 namespace LXQtPolicykit
 {
@@ -48,7 +44,7 @@ class PolicykitAgent : public PolkitQt1::Agent::Listener
     Q_OBJECT
 
 public:
-    PolicykitAgent(QObject *parent = 0);
+    explicit PolicykitAgent(PolicykitAgentGUI &gui);
     ~PolicykitAgent() override;
 
 public slots:
@@ -62,25 +58,23 @@ public slots:
     bool initiateAuthenticationFinish() override;
     void cancelAuthentication() override;
 
+private:
+    void startSession(int identityIndex);
+    void stopSession();
+    void finishAuthentication();
     void request(const QString &request, bool echo);
     void completed(bool gainedAuthorization);
     void showError(const QString &text);
     void showInfo(const QString &text);
 
-protected:
-    void deleteSessions();
-
-private:
-    bool m_inProgress;
-    bool m_inProgressAlert;
-    bool m_userCancelled;
-    bool m_errorShown;
-    bool m_infoShown;
-    QString m_lastError;
-    PolicykitAgentGUI * m_gui;
-    QHash<PolkitQt1::Agent::Session*,PolkitQt1::Identity> m_SessionIdentity;
+    PolicykitAgentGUI &m_gui;
+    std::unique_ptr<PolkitQt1::Agent::AsyncResult> m_result;
+    PolkitQt1::Agent::Session *m_session = nullptr;
+    PolkitQt1::Identity::List m_identities;
+    QString m_cookie;
+    bool m_infoShown = false;
 };
 
-} // namespace
+} // namespace LXQtPolicykit
 
 #endif

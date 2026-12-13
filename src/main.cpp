@@ -29,11 +29,12 @@
 
 #include <glib-object.h>
 
-#include <XdgIcon>
-#include <LXQt/Settings>
 #include <QCommandLineParser>
 
+#include <cstdlib>
+
 #include "policykitagent.h"
+#include "policykitagentgui.h"
 
 int main(int argc, char *argv[])
 {
@@ -54,6 +55,11 @@ int main(int argc, char *argv[])
     parser.addHelpOption();
     parser.process(app);
 
-    LXQtPolicykit::PolicykitAgent agent;
+    LXQtPolicykit::PolicykitAgentGUI gui;
+    if (!gui.isValid()) {
+        return EXIT_FAILURE;
+    }
+
+    LXQtPolicykit::PolicykitAgent agent(gui);
     return app.exec();
 }
