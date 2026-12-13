@@ -200,15 +200,13 @@
   "moduleExtensions": {
     "//bazel:system_deps.bzl%system_deps": {
       "general": {
-        "bzlTransitiveDigest": "vLsCHr/EC27r1e57PrNUQVlYqs6ioYPsFBrYdP9tRtg=",
+        "bzlTransitiveDigest": "NNH9tPu3sTVxt0/e89zYBrtbtRnAL9zFf3tt0852PQE=",
         "usagesDigest": "c3IFIWQF+5HYYMFtsh8tyQp5yUbha47ERm8oBTB4UWc=",
         "recordedInputs": [],
         "generatedRepoSpecs": {
           "system_deps": {
             "repoRuleId": "@@//bazel:system_deps.bzl%_system_repository",
-            "attributes": {
-              "agent_version": "2.5.0"
-            }
+            "attributes": {}
           }
         }
       }

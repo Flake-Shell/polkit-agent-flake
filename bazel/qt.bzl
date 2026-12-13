@@ -28,7 +28,7 @@ def _moc_impl(ctx):
         ctx.actions.run(
             executable = ctx.file._moc,
             arguments = [args],
-            inputs = depset(headers, transitive = [compilation.headers]),
+            inputs = depset(headers + ctx.files.extra_headers, transitive = [compilation.headers]),
             outputs = [source, json],
             mnemonic = "QtMoc",
         )
@@ -51,6 +51,7 @@ def _moc_impl(ctx):
 qt_moc = rule(
     implementation = _moc_impl,
     attrs = {
+        "extra_headers": attr.label_list(allow_files = [".h"]),
         "headers": attr.label_list(allow_files = [".h"], mandatory = True),
         "deps": attr.label_list(providers = [CcInfo], mandatory = True),
         "_moc": _tool("moc"),

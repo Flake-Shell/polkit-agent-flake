@@ -66,8 +66,9 @@ cc_binary(
     ],
     data = [":translations"],
     includes = ["src"],
+    local_defines = ["'POLKIT_AGENT_FLAKE_VERSION=\"{}\"'".format(module_version())],
     deps = _MOC_DEPS + [
-        "@system_deps//:lxqt",
+        "//lib/liblxqt",
         "@system_deps//:qt_dbus",
         "@system_deps//:qt_gui",
         "@system_deps//:qt_quick",

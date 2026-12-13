@@ -1,4 +1,4 @@
-"""Discover the distribution's Qt 6, LXQt and Polkit SDKs using pkg-config."""
+"""Discover the distribution's Qt 6, Qt6Xdg and Polkit SDKs using pkg-config."""
 
 _QT_MODULES = {
     "qt_core": "QtCore",
@@ -7,6 +7,7 @@ _QT_MODULES = {
     "qt_qml": "QtQml",
     "qt_qml_integration": "QtQmlIntegration",
     "qt_quick": "QtQuick",
+    "qt_widgets": "QtWidgets",
 }
 
 _QT_TOOLS = ["moc", "rcc", "qmlcachegen", "qmllint", "qmltyperegistrar", "lrelease", "lupdate"]
@@ -70,29 +71,17 @@ def _system_deps_impl(ctx):
             ['POLKIT_BUILD_QT_VERSION="{}"'.format(qt_version)] if name == "qt_core" else [],
         ))
 
-    lxqt_flags = _pkg_config(ctx, pkg_config, ["--cflags-only-I", "lxqt >= 2.1"])
-    lxqt_header_paths = [
-        flag[2:]
-        for flag in lxqt_flags.split(" ")
-        if flag.startswith("-I") and ctx.path(flag[2:] + "/LXQt").exists
-    ]
-    if not lxqt_header_paths:
-        fail("pkg-config lxqt did not locate the LXQt headers")
-    lxqt_headers = lxqt_header_paths[0]
-    ctx.symlink(lxqt_headers, "include/lxqt")
-    lxqt_version = _pkg_config(ctx, pkg_config, ["--modversion", "lxqt"])
+    xdg_headers = _pkg_config(ctx, pkg_config, ["--variable=includedir", "Qt6Xdg"]) + "/qt6xdg"
+    ctx.symlink(xdg_headers, "include/qt6xdg")
     libraries.append(_library(
         ctx,
         pkg_config,
-        "lxqt",
-        ["lxqt >= 2.1"],
-        ["include/lxqt/LXQt"],
-        ["include/lxqt"],
-        qt_module_dirs + [lxqt_headers, str(ctx.path(lxqt_headers).dirname)],
-        [
-            'POLKIT_AGENT_FLAKE_VERSION="{}"'.format(ctx.attr.agent_version),
-            'LXQT_VERSION="{}"'.format(lxqt_version),
-        ],
+        "qt_xdg",
+        ["Qt6Xdg"],
+        ["include/qt6xdg"],
+        ["include/qt6xdg"],
+        qt_module_dirs + [xdg_headers],
+        [],
     ))
 
     polkit_headers = _pkg_config(ctx, pkg_config, ["--variable=includedir", "polkit-qt6-agent-1"])
@@ -165,17 +154,12 @@ system_cc_library(
 _system_repository = repository_rule(
     implementation = _system_deps_impl,
     attrs = {
-        "agent_version": attr.string(mandatory = True),
         "_library_rule": attr.label(default = "//bazel:system_cc_library.bzl"),
     },
     local = True,
 )
 
-def _system_deps_extension(ctx):
-    for module in ctx.modules:
-        if module.name == "polkit-agent-flake":
-            _system_repository(name = "system_deps", agent_version = str(module.version))
-            return
-    fail("The polkit-agent-flake module was not found.")
+def _system_deps_extension(_ctx):
+    _system_repository(name = "system_deps")
 
 system_deps = module_extension(implementation = _system_deps_extension)

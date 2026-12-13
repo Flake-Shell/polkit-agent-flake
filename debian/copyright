@@ -8,13 +8,19 @@ Copyright: 2011-2012 Razor team
            2026 Flake Shell contributors
 License: LGPL-2.1+
 
+Files: lib/liblxqt/lxqtapplication.* lib/liblxqt/lxqtglobals.h
+       lib/liblxqt/lxqtsettings.* lib/liblxqt/lxqttranslator.*
+Copyright: 2010-2013 Razor team
+           LXQt contributors
+License: LGPL-2.1+
+
 Files: res/ui/AuthenticationDialog.qml res/ui/Md3Button.qml
 Copyright: 2026 MarcusPy827
 License: LGPL-2.1+
 
 Files: .husky/*
 Copyright: 2026 CharOfString
-License: GPL-3+
+License: LGPL-2.1+
 
 License: LGPL-2.1+
  This program or library may be redistributed or modified under the terms of
@@ -23,11 +29,3 @@ License: LGPL-2.1+
  .
  On Debian systems the full text is available in
  /usr/share/common-licenses/LGPL-2.1.
-
-License: GPL-3+
- This program may be redistributed or modified under the terms of the GNU
- General Public License as published by the Free Software Foundation, either
- version 3 of the License, or any later version.
- .
- On Debian systems the full text is available in
- /usr/share/common-licenses/GPL-3.

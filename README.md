@@ -6,8 +6,9 @@
 
 Build with Bazel 9 or Bazelisk, a C++20 compiler, pkg-config, and Python 3.
 Install the development packages for Qt 6.8 or newer (including Qt Declarative
-and Linguist Tools), liblxqt 2.1 or newer, and polkit-qt6. Bazel discovers
-those libraries through pkg-config. For a custom SDK prefix, pass
+and Linguist Tools), Qt6Xdg (libqtxdg), and polkit-qt6. Bazel discovers those
+libraries through pkg-config and builds the LXQt sources used by the agent
+from `lib/liblxqt`. For a custom SDK prefix, pass
 `--repo_env=PKG_CONFIG_PATH=/path/to/lib/pkgconfig`.
 
 ```sh

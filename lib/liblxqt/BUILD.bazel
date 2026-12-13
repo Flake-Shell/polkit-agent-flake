@@ -1,0 +1,48 @@
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("//bazel:qt.bzl", "qt_moc")
+
+_QT_DEPS = [
+    "@system_deps//:qt_core",
+    "@system_deps//:qt_gui",
+    "@system_deps//:qt_widgets",
+]
+
+qt_moc(
+    name = "meta_objects",
+    extra_headers = ["lxqtglobals.h"],
+    headers = [
+        "lxqtapplication.h",
+        "lxqtsettings.h",
+    ],
+    deps = _QT_DEPS,
+)
+
+cc_library(
+    name = "liblxqt",
+    srcs = [
+        "lxqtapplication.cpp",
+        "lxqtsettings.cpp",
+        "lxqtsettings.h",
+        "lxqttranslator.cpp",
+        ":meta_objects",
+    ],
+    hdrs = [
+        "lxqtapplication.h",
+        "lxqtglobals.h",
+        "lxqttranslator.h",
+    ],
+    # Keep the version in sync with the vendored CMakeLists.txt.
+    defines = ["'LXQT_VERSION=\"2.5.1\"'"],
+    linkstatic = True,
+    local_defines = [
+        "COMPILE_LIBLXQT",
+        "QT_NO_KEYWORDS",
+        "'LXQT_DATA_DIR=\"/usr/share\"'",
+        "'LXQT_GRAPHICS_DIR=\"/usr/share/lxqt/graphics\"'",
+        "'LXQT_INSTALL_PREFIX=\"/usr\"'",
+        "'LXQT_RELATIVE_SHARE_TRANSLATIONS_DIR=\"lxqt/translations\"'",
+        "'LXQT_SHARE_TRANSLATIONS_DIR=\"/usr/share/lxqt/translations\"'",
+    ],
+    visibility = ["//:__pkg__"],
+    deps = _QT_DEPS + ["@system_deps//:qt_xdg"],
+)

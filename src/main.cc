@@ -25,8 +25,6 @@
  *
  * END_COMMON_COPYRIGHT_HEADER */
 
-#include <LXQt/lxqtapplication.h>
-#include <LXQt/lxqttranslator.h>
 #include <QtCore/qconfig.h>
 
 #include <QCommandLineParser>
@@ -34,6 +32,8 @@
 #include <QStringLiteral>
 #include <cstdlib>
 
+#include "lib/liblxqt/lxqtapplication.h"
+#include "lib/liblxqt/lxqttranslator.h"
 #include "src/policykitagent.h"
 #include "src/policykitagentgui.h"
 
