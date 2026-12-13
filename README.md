@@ -44,6 +44,13 @@ cd arch
 makepkg --syncdeps --cleanbuild
 ```
 
+## Usage
+Simply run the polkit agent by:
+
+```sh
+polkit-agent-flake &
+```
+
 ### Copying
 This project is licensed under GNU LESSER GENERAL PUBLIC LICENSE Version 2.1.
 You may find a copy of the license [here](./COPYING).

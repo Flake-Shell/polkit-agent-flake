@@ -1,3 +1,9 @@
+polkit-agent-flake (2.5.0-flake3) unstable; urgency=medium
+
+  * Statically linked liblxqt.
+
+ -- CharOfString <root@charofstring.cc>  Sun, 13 Dec 2026 11:25:02 -0600
+
 polkit-agent-flake (2.5.0-flake2) unstable; urgency=medium
 
   * Rename the executable and desktop integration files to polkit-agent-flake.
