@@ -31,11 +31,16 @@ cc_library(
         "lxqtglobals.h",
         "lxqttranslator.h",
     ],
+    copts = ["-fvisibility=hidden"],
     # Keep the version in sync with the vendored CMakeLists.txt.
-    defines = ["'LXQT_VERSION=\"2.5.1\"'"],
+    defines = [
+        "'LXQT_VERSION=\"2.5.1\"'",
+        "LXQT_STATIC",
+    ],
+    # Keep symbols from the vendored archive private to the executable.
+    linkopts = ["-Wl,--exclude-libs,libliblxqt.a:libliblxqt.pic.a"],
     linkstatic = True,
     local_defines = [
-        "COMPILE_LIBLXQT",
         "QT_NO_KEYWORDS",
         "'LXQT_DATA_DIR=\"/usr/share\"'",
         "'LXQT_GRAPHICS_DIR=\"/usr/share/lxqt/graphics\"'",

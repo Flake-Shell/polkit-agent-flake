@@ -29,7 +29,9 @@
 
 #include <QtGlobal>
 
-#ifdef COMPILE_LIBLXQT
+#if defined(LXQT_STATIC)
+#define LXQT_API Q_DECL_HIDDEN
+#elif defined(COMPILE_LIBLXQT)
 #define LXQT_API Q_DECL_EXPORT
 #else
 #define LXQT_API Q_DECL_IMPORT
