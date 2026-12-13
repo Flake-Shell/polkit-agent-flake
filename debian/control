@@ -1,0 +1,46 @@
+Source: polkit-agent-flake
+Section: x11
+Priority: optional
+Maintainer: CharOfString <root@charofstring.cc>
+Build-Depends: debhelper-compat (= 13),
+ build-essential,
+ pkg-config,
+ python3,
+ liblxqt-dev (>= 2.1) | liblxqt2-dev (>= 2.1),
+ libpolkit-agent-1-dev,
+ libpolkit-qt6-1-dev,
+ qt6-base-dev (>= 6.8),
+ qt6-declarative-dev (>= 6.8),
+ qt6-l10n-tools,
+ qml6-module-qtqml,
+ qml6-module-qtqml-models,
+ qml6-module-qtqml-workerscript,
+ qml6-module-qtquick,
+ qml6-module-qtquick-controls,
+ qml6-module-qtquick-layouts,
+ qml6-module-qtquick-templates,
+ qml6-module-qtquick-window
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/Flake-Shell/polkit-agent-flake
+
+Package: polkit-agent-flake
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends},
+ polkitd,
+ qml6-module-qtqml,
+ qml6-module-qtqml-models,
+ qml6-module-qtqml-workerscript,
+ qml6-module-qtquick,
+ qml6-module-qtquick-controls,
+ qml6-module-qtquick-layouts,
+ qml6-module-qtquick-templates,
+ qml6-module-qtquick-window
+Recommends: qt6-wayland
+Provides: lxqt-policykit, lxqt-policykit-l10n
+Conflicts: lxqt-policykit, lxqt-policykit-l10n
+Replaces: lxqt-policykit, lxqt-policykit-l10n
+Description: Flake Shell PolicyKit authentication agent
+ Handles desktop PolicyKit authentication requests in a Material Design 3
+ Qt Quick dialog. This package includes its translations and the LXQt
+ autostart entry.

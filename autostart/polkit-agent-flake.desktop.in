@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-TryExec=lxqt-policykit-agent
-Exec=lxqt-policykit-agent
+TryExec=polkit-agent-flake
+Exec=polkit-agent-flake
 OnlyShowIn=LXQt;
 X-LXQt-Module=true
 

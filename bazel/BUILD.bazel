@@ -1,0 +1,6 @@
+exports_files([
+    "desktop_file.py",
+    "install.sh",
+    "system_cc_library.bzl",
+    "update_translations.sh",
+])

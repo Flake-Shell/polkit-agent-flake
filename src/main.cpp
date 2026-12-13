@@ -26,6 +26,7 @@
  * END_COMMON_COPYRIGHT_HEADER */
 
 #include <LXQt/Application>
+#include <LXQt/Translator>
 
 #include <glib-object.h>
 
@@ -43,11 +44,13 @@ int main(int argc, char *argv[])
 #endif
 
     LXQt::Application app(argc, argv);
+    app.setApplicationName(QStringLiteral("polkit-agent-flake"));
+    LXQt::Translator::translateApplication(app.applicationName());
     app.setQuitOnLastWindowClosed(false);
 
     QCommandLineParser parser;
-    parser.setApplicationDescription(QStringLiteral("LXQt Policykit Agent"));
-    const QString VERINFO = QStringLiteral(LXQT_POLKITAGENT_VERSION
+    parser.setApplicationDescription(QStringLiteral("Flake Shell PolicyKit authentication agent"));
+    const QString VERINFO = QStringLiteral(POLKIT_AGENT_FLAKE_VERSION
                                            "\nliblxqt   " LXQT_VERSION
                                            "\nQt        " QT_VERSION_STR);
     app.setApplicationVersion(VERINFO);

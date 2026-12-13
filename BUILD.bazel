@@ -1,0 +1,120 @@
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
+load("//bazel:qt.bzl", "qt_moc", "qt_qml_module", "qt_translations")
+
+_CPP = [
+    "src/main.cpp",
+    "src/policykitagent.cpp",
+    "src/policykitagentgui.cpp",
+]
+
+_HEADERS = [
+    "src/policykitagent.h",
+    "src/policykitagentgui.h",
+]
+
+_QML = [
+    "src/AuthenticationDialog.qml",
+    "src/Md3Button.qml",
+    "src/Md3Palette.qml",
+]
+
+_SDK = "@system_deps//:sdk"
+
+qt_moc(
+    name = "meta_objects",
+    headers = _HEADERS,
+    sdk = _SDK,
+)
+
+filegroup(
+    name = "meta_object_json",
+    srcs = [":meta_objects"],
+    output_group = "metadata",
+)
+
+qt_qml_module(
+    name = "policykit_qml",
+    metadata = ":meta_object_json",
+    qml_files = _QML,
+    uri = "LXQt.Policykit",
+)
+
+filegroup(
+    name = "qmllint",
+    srcs = [":policykit_qml"],
+    output_group = "lint",
+)
+
+qt_translations(
+    name = "translations",
+    srcs = glob(["translations/polkit-agent-flake_*.ts"]),
+)
+
+cc_binary(
+    name = "polkit-agent-flake",
+    srcs = _CPP + _HEADERS + [
+        ":meta_objects",
+        ":policykit_qml",
+    ],
+    copts = ["-pthread"],
+    data = [":translations"],
+    includes = ["src"],
+    deps = [_SDK],
+)
+
+genrule(
+    name = "autostart",
+    srcs = [
+        "autostart/polkit-agent-flake.desktop.in",
+        ":desktop_translations",
+    ],
+    outs = ["polkit-agent-flake.desktop"],
+    cmd = "$(execpath @system_deps//:tools/python3) $(execpath //bazel:desktop_file.py) $@ " +
+          "$(execpath autostart/polkit-agent-flake.desktop.in) $(execpaths :desktop_translations)",
+    tools = [
+        "//bazel:desktop_file.py",
+        "@system_deps//:tools/python3",
+    ],
+)
+
+filegroup(
+    name = "desktop_translations",
+    srcs = glob(["autostart/translations/*.desktop.yaml"]),
+)
+
+sh_binary(
+    name = "install",
+    srcs = ["//bazel:install.sh"],
+    args = [
+        "$(rlocationpath :polkit-agent-flake)",
+        "$(rlocationpath :autostart)",
+        "$(rlocationpath man/polkit-agent-flake.1)",
+        "$(rlocationpaths :translations)",
+        "--",
+    ],
+    data = [
+        "man/polkit-agent-flake.1",
+        ":autostart",
+        ":polkit-agent-flake",
+        ":translations",
+    ],
+)
+
+sh_binary(
+    name = "update-translations",
+    srcs = ["//bazel:update_translations.sh"],
+    args = [
+        "$(rlocationpath @system_deps//:tools/lupdate)",
+        "$(rootpaths :translation_sources)",
+    ],
+    data = [
+        ":translation_sources",
+        "@system_deps//:tools/lupdate",
+    ],
+)
+
+filegroup(
+    name = "translation_sources",
+    srcs = _CPP + _HEADERS + _QML,
+)

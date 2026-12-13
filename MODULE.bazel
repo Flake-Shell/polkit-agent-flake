@@ -1,0 +1,11 @@
+module(
+    name = "polkit-agent-flake",
+    version = "2.5.0",
+    bazel_compatibility = [">=9.0.0"],
+)
+
+bazel_dep(name = "rules_cc", version = "0.2.30")
+bazel_dep(name = "rules_shell", version = "0.10.0")
+
+system_deps = use_extension("//bazel:system_deps.bzl", "system_deps")
+use_repo(system_deps, "system_deps")

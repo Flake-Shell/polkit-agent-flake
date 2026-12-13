@@ -1,0 +1,50 @@
+# Maintainer: CharOfString <root@charofstring.cc>
+
+pkgname=polkit-agent-flake
+pkgver=2.5.0
+pkgrel=2
+pkgdesc='Flake Shell PolicyKit authentication agent with a Qt Quick frontend'
+arch=('x86_64' 'aarch64')
+url='https://github.com/Flake-Shell/polkit-agent-flake'
+license=('LGPL-2.1-or-later')
+depends=('liblxqt>=2.1' 'polkit' 'polkit-qt6' 'qt6-base>=6.8' 'qt6-declarative>=6.8')
+makedepends=('bazel' 'pkgconf' 'python' 'qt6-tools')
+optdepends=('qt6-wayland: Wayland support')
+provides=("lxqt-policykit=$pkgver")
+conflicts=('lxqt-policykit')
+source=()
+sha256sums=()
+
+# Build the checkout containing this PKGBUILD.
+_bazel() (
+    cd "$startdir/.."
+    local command=$1 flag
+    local -a compile_flags link_flags bazel_flags
+    shift
+    read -r -a compile_flags <<< "${CPPFLAGS:-} ${CXXFLAGS:-}"
+    read -r -a link_flags <<< "${LDFLAGS:-}"
+    bazel_flags=(-c opt --symlink_prefix=/)
+    for flag in "${compile_flags[@]}"; do
+        if [[ $flag == *-D_FORTIFY_SOURCE* ]]; then
+            bazel_flags+=('--cxxopt=-U_FORTIFY_SOURCE')
+        fi
+        bazel_flags+=("--cxxopt=$flag")
+    done
+    for flag in "${link_flags[@]}"; do
+        bazel_flags+=("--linkopt=$flag")
+    done
+    "${BAZEL:-bazel}" "$command" "${bazel_flags[@]}" "$@"
+)
+
+build() {
+    _bazel build //:polkit-agent-flake //:autostart
+}
+
+check() {
+    _bazel build //:qmllint
+}
+
+package() {
+    _bazel run //:install -- --destdir "$pkgdir"
+    install -Dm644 "$startdir/../COPYING" "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}

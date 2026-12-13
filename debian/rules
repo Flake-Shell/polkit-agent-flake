@@ -1,0 +1,24 @@
+#!/usr/bin/make -f
+
+BAZEL ?= bazel
+include /usr/share/dpkg/buildflags.mk
+BAZEL_FLAGS = -c opt --symlink_prefix=/ \
+	$(if $(findstring -D_FORTIFY_SOURCE,$(CPPFLAGS) $(CXXFLAGS)),--cxxopt=-U_FORTIFY_SOURCE) \
+	$(foreach flag,$(CPPFLAGS) $(CXXFLAGS),--cxxopt=$(flag)) \
+	$(foreach flag,$(LDFLAGS),--linkopt=$(flag))
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	$(BAZEL) build $(BAZEL_FLAGS) //:polkit-agent-flake //:autostart
+
+override_dh_auto_test:
+	$(BAZEL) build $(BAZEL_FLAGS) //:qmllint
+
+override_dh_auto_install:
+	$(BAZEL) run $(BAZEL_FLAGS) //:install -- --destdir "$(CURDIR)/debian/polkit-agent-flake"
+
+override_dh_auto_clean:

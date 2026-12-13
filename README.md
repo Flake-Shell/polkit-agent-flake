@@ -1,19 +1,46 @@
-# FlakeShell Polkit Agent
+# polkit-agent-flake
 `polkit-agent-flake` is the polkit helper for Flake Shell, this is a fork of `lxqt-policykit`.
 
 ## Installing
 ### Compiling sources
 
-Runtime dependencies are polkit-qt6, Qt Quick (including Qt Quick Controls and Layouts),
-and [liblxqt](https://github.com/lxqt/liblxqt).
-Additional build dependencies are CMake and optionally Git to pull latest VCS
-checkouts.
+Build with Bazel 9 or Bazelisk, a C++20 compiler, pkg-config, and Python 3.
+Install the development packages for Qt 6.8 or newer (including Qt Declarative
+and Linguist Tools), liblxqt 2.1 or newer, polkit-qt6, and polkit. Bazel discovers
+those libraries through pkg-config. For a custom SDK prefix, pass
+`--repo_env=PKG_CONFIG_PATH=/path/to/lib/pkgconfig`.
 
-Code configuration is handled by CMake. CMake variable `CMAKE_INSTALL_PREFIX`
-has to be set to `/usr` on most operating systems.
+```sh
+bazel build -c opt //:polkit-agent-flake
+bazel build //:qmllint
+bazel run -c opt //:install -- --destdir /tmp/polkit-agent-stage
+```
 
-To build run `make`, to install `make install` which accepts variable `DESTDIR`
-as usual.
+The installer places the executable and man page under `/usr`, the
+localized autostart file under `/etc/xdg/autostart`, and the compiled catalogs
+under `/usr/share/lxqt/translations/polkit-agent-flake`. Use `--prefix` to
+change the executable and man-page prefix, or `--help` to list the individual
+path overrides. Set `DESTDIR` or pass `--destdir` to stage all files.
+
+Run `bazel run //:update-translations` to refresh the source translation catalogs.
+
+### Distribution packages
+
+On Debian, put Bazel 9 on `PATH`, then run the following from the checkout root.
+The `.deb` is written to the parent directory.
+
+```sh
+sudo apt-get build-dep ./
+dpkg-buildpackage -us -uc -b
+```
+
+On Arch Linux, run `makepkg` from the `arch` directory. The recipe builds the
+local checkout and writes the package to that directory.
+
+```sh
+cd arch
+makepkg --syncdeps --cleanbuild
+```
 
 ### Copying
 This project is licensed under GNU LESSER GENERAL PUBLIC LICENSE Version 2.1.
