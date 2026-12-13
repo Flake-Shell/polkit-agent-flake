@@ -1,11 +1,11 @@
-polkit-agent-flake (2.5.0+flake2) unstable; urgency=medium
+polkit-agent-flake (2.5.0-flake2) unstable; urgency=medium
 
   * Rename the executable and desktop integration files to polkit-agent-flake.
   * Remove the obsolete autostart entry on upgrade.
 
  -- CharOfString <root@charofstring.cc>  Sun, 13 Dec 2026 07:33:13 -0600
 
-polkit-agent-flake (2.5.0+flake1) unstable; urgency=medium
+polkit-agent-flake (2.5.0-flake1) unstable; urgency=medium
 
   * Initial Debian packaging for the QML authentication agent.
 

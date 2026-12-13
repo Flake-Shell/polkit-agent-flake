@@ -1,5 +1,5 @@
 Source: polkit-agent-flake
-Section: x11
+Section: wayland
 Priority: optional
 Maintainer: CharOfString <root@charofstring.cc>
 Build-Depends: debhelper-compat (= 13),
