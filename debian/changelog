@@ -1,3 +1,9 @@
+polkit-agent-flake (2.5.0-flake4) unstable; urgency=medium
+
+  * Allow installation alongside lxqt-policykit and lxqt-policykit-l10n.
+
+ -- CharOfString <root@charofstring.cc>  Sun, 13 Dec 2026 11:33:18 -0600
+
 polkit-agent-flake (2.5.0-flake3) unstable; urgency=medium
 
   * Statically linked liblxqt.

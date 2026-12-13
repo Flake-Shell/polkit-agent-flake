@@ -2,7 +2,7 @@
 
 pkgname=polkit-agent-flake
 pkgver=2.5.0
-pkgrel=3
+pkgrel=4
 pkgdesc='Flake Shell PolicyKit authentication agent with a Qt Quick frontend'
 arch=('x86_64' 'aarch64')
 url='https://github.com/Flake-Shell/polkit-agent-flake'
@@ -10,8 +10,6 @@ license=('LGPL-2.1-or-later')
 depends=('libqtxdg' 'polkit' 'polkit-qt6' 'qt6-base>=6.8' 'qt6-declarative>=6.8')
 makedepends=('bazel' 'pkgconf' 'python' 'qt6-tools')
 optdepends=('qt6-wayland: Wayland support')
-provides=("lxqt-policykit=$pkgver")
-conflicts=('lxqt-policykit')
 source=()
 sha256sums=()
 
