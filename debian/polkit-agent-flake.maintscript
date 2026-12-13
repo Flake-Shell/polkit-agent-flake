@@ -1,1 +1,2 @@
 rm_conffile /etc/xdg/autostart/lxqt-policykit-agent.desktop 2.5.0+flake2~
+rm_conffile /etc/xdg/autostart/polkit-agent-flake.desktop 2.5.0-flake4~

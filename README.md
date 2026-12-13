@@ -18,8 +18,7 @@ bazel build //:qmllint
 bazel run -c opt //:install -- --destdir /tmp/polkit-agent-stage
 ```
 
-The installer places the executable and man page under `/usr`, the
-localized autostart file under `/etc/xdg/autostart`, and the compiled catalogs
+The installer places the executable and man page under `/usr` and the compiled catalogs
 under `/usr/share/lxqt/translations/polkit-agent-flake`. Use `--prefix` to
 change the executable and man-page prefix, or `--help` to list the individual
 path overrides. Set `DESTDIR` or pass `--destdir` to stage all files.
@@ -45,11 +44,16 @@ makepkg --syncdeps --cleanbuild
 ```
 
 ## Usage
-Simply run the polkit agent by:
+
+Add this command to your graphical session's startup script after the
+display and D-Bus environment are available.
 
 ```sh
 polkit-agent-flake &
 ```
+
+The package can be installed alongside `lxqt-policykit`. Start one PolicyKit
+authentication agent in each graphical session.
 
 ### Copying
 This project is licensed under GNU LESSER GENERAL PUBLIC LICENSE Version 2.1.

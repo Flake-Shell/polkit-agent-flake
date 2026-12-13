@@ -36,10 +36,6 @@ Depends: ${shlibs:Depends}, ${misc:Depends},
  qml6-module-qtquick-templates,
  qml6-module-qtquick-window
 Recommends: qt6-wayland
-Provides: lxqt-policykit, lxqt-policykit-l10n
-Conflicts: lxqt-policykit, lxqt-policykit-l10n
-Replaces: lxqt-policykit, lxqt-policykit-l10n
 Description: Flake Shell PolicyKit authentication agent
  Handles desktop PolicyKit authentication requests in a Material Design 3
- Qt Quick dialog. This package includes its translations and the LXQt
- autostart entry.
+ Qt Quick dialog. This package includes its translations.

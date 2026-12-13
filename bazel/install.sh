@@ -19,7 +19,7 @@ destdir=${DESTDIR:-}
 bindir=
 mandir=
 translations_dir=/usr/share/lxqt/translations/polkit-agent-flake
-autostart_dir=/etc/xdg/autostart
+autostart_dir=
 
 usage() {
     printf '%s\n' 'Usage: bazel run //:install -- [--prefix DIR] [--destdir DIR] [--bindir DIR]' \
@@ -50,19 +50,25 @@ done
 
 bindir=${bindir:-"$prefix/bin"}
 mandir=${mandir:-"$prefix/share/man"}
-for directory in "$prefix" "$bindir" "$mandir" "$translations_dir" "$autostart_dir"; do
+for directory in "$prefix" "$bindir" "$mandir" "$translations_dir"; do
     if [[ $directory != /* ]]; then
         printf 'Install directory must be absolute: %s\n' "$directory" >&2
         exit 2
     fi
 done
+if [[ -n $autostart_dir && $autostart_dir != /* ]]; then
+    printf 'Install directory must be absolute: %s\n' "$autostart_dir" >&2
+    exit 2
+fi
 
 if [[ -n $destdir && $destdir != /* ]]; then
     destdir="${BUILD_WORKSPACE_DIRECTORY:-$PWD}/$destdir"
 fi
 
-mkdir -p "$destdir$bindir" "$destdir$autostart_dir" "$destdir$mandir/man1" "$destdir$translations_dir"
+mkdir -p "$destdir$bindir" "$destdir$mandir/man1" "$destdir$translations_dir"
 install -m 755 "$agent" "$destdir$bindir/polkit-agent-flake"
-install -m 644 "$desktop" "$destdir$autostart_dir/polkit-agent-flake.desktop"
 install -m 644 "$manpage" "$destdir$mandir/man1/polkit-agent-flake.1"
 install -m 644 "${catalogs[@]}" "$destdir$translations_dir/"
+if [[ -n $autostart_dir ]]; then
+    install -Dm 644 "$desktop" "$destdir$autostart_dir/polkit-agent-flake.desktop"
+fi

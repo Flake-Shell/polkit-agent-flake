@@ -5,18 +5,14 @@ polkit-agent-flake \- Flake Shell PolicyKit authentication agent
 .B polkit-agent-flake
 .br
 .SH DESCRIPTION
-This module manages PolicyKit for \fBLXQt\fR. The authentication agent ensures that the
-session user verifies their identity by authenticating either as themselves or as an
-administrator.
-.P
-The \fBLXQt modules\fR are desktop independent tools and operate as daemons
-for the local user for desktop specific operations.
+This agent handles PolicyKit authentication requests in the graphical session.
+The session user can authenticate as themselves or as an administrator.
 .SH BEHAVIOR
 The module detects privilege escalation on shared resources and presents a security dialog
 requesting the user's password to proceed with the action.
-.SH AUTOSTART
-The module is only shown in \fBLXQt\fR desktop, but  it's possible to create an autostart
-action in other desktop environments.
+.SH SESSION STARTUP
+Start \fBpolkit-agent-flake &\fR from the graphical session's startup script.
+Run one PolicyKit authentication agent per graphical session.
 .SH "REPORTING BUGS"
 Report bugs to https://github.com/Flake-Shell/polkit-agent-flake/issues
 .SH "SEE ALSO"
