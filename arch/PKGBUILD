@@ -2,7 +2,7 @@
 
 pkgname=polkit-agent-flake
 pkgver=2.5.0
-pkgrel=4
+pkgrel=5
 pkgdesc='Flake Shell PolicyKit authentication agent with a Qt Quick frontend'
 arch=('x86_64' 'aarch64')
 url='https://github.com/Flake-Shell/polkit-agent-flake'
