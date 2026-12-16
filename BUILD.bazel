@@ -4,6 +4,8 @@ load("//bazel:qt.bzl", "qt_moc", "qt_qml_module", "qt_translations")
 
 _CPP = [
     "src/main.cc",
+    "src/materialpalette.cc",
+    "src/materialpalette.h",
     "src/policykitagent.cc",
     "src/policykitagentgui.cc",
 ]
@@ -69,6 +71,7 @@ cc_binary(
     local_defines = ["'POLKIT_AGENT_FLAKE_VERSION=\"{}\"'".format(module_version())],
     deps = _MOC_DEPS + [
         "//lib/liblxqt",
+        "//lib/material-color-utilities:material_color_utilities",
         "@system_deps//:qt_dbus",
         "@system_deps//:qt_gui",
         "@system_deps//:qt_quick",

@@ -6,7 +6,7 @@ pkgrel=4
 pkgdesc='Flake Shell PolicyKit authentication agent with a Qt Quick frontend'
 arch=('x86_64' 'aarch64')
 url='https://github.com/Flake-Shell/polkit-agent-flake'
-license=('LGPL-2.1-or-later')
+license=('LGPL-2.1-or-later' 'Apache-2.0')
 depends=('libqtxdg' 'polkit' 'polkit-qt6' 'qt6-base>=6.8' 'qt6-declarative>=6.8')
 makedepends=('bazel' 'pkgconf' 'python' 'qt6-tools')
 optdepends=('qt6-wayland: Wayland support')
@@ -45,4 +45,8 @@ check() {
 package() {
     _bazel run //:install -- --destdir "$pkgdir"
     install -Dm644 "$startdir/../COPYING" "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+    install -Dm644 "$startdir/../lib/material-color-utilities/LICENSE" \
+        "$pkgdir/usr/share/licenses/$pkgname/LICENSE.material-color-utilities"
+    install -Dm644 "$startdir/../lib/abseil-cpp/LICENSE" \
+        "$pkgdir/usr/share/licenses/$pkgname/LICENSE.abseil-cpp"
 }

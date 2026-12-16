@@ -1,0 +1,24 @@
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "material_color_utilities",
+    srcs = glob(
+        ["cpp/**/*.cc"],
+        exclude = ["cpp/**/*_test.cc"],
+    ),
+    hdrs = glob(["cpp/**/*.h"]),
+    copts = [
+        # Upstream headers use std::optional without including <optional>.
+        "-include",
+        "optional",
+        # Upstream code contains warnings; keep them from breaking -Werror.
+        "-w",
+    ],
+    includes = ["."],
+    deps = [
+        "@abseil-cpp//absl/container:flat_hash_map",
+        "@abseil-cpp//absl/strings",
+    ],
+)

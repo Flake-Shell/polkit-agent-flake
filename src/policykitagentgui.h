@@ -52,6 +52,13 @@ class PolicykitAgentGUI : public QObject {
   Q_PROPERTY(Qt::LayoutDirection layoutDirection READ layoutDirection NOTIFY
                  layoutDirectionChanged)
   Q_PROPERTY(QVariantMap panelColors READ panelColors NOTIFY panelColorsChanged)
+  Q_PROPERTY(
+      QString seedColor READ seedColor NOTIFY personalizationThemeChanged)
+  Q_PROPERTY(QString variant READ variant NOTIFY personalizationThemeChanged)
+  Q_PROPERTY(QVariantMap lightSeedColors READ lightSeedColors NOTIFY
+                 personalizationThemeChanged)
+  Q_PROPERTY(QVariantMap darkSeedColors READ darkSeedColors NOTIFY
+                 personalizationThemeChanged)
   Q_PROPERTY(QString message READ message NOTIFY authenticationChanged)
   Q_PROPERTY(
       QStringList identities READ identities NOTIFY authenticationChanged)
@@ -80,6 +87,10 @@ class PolicykitAgentGUI : public QObject {
 
   Qt::LayoutDirection layoutDirection() const;
   const QVariantMap& panelColors() const { return m_panelColors; }
+  const QString& seedColor() const { return m_seedColor; }
+  const QString& variant() const { return m_variant; }
+  const QVariantMap& lightSeedColors() const { return m_lightSeedColors; }
+  const QVariantMap& darkSeedColors() const { return m_darkSeedColors; }
   const QString& message() const { return m_message; }
   const QStringList& identities() const { return m_identities; }
   int identityIndex() const { return m_identityIndex; }
@@ -97,6 +108,7 @@ class PolicykitAgentGUI : public QObject {
  signals:
   void layoutDirectionChanged();
   void panelColorsChanged();
+  void personalizationThemeChanged();
   void authenticationChanged();
   void identityChanged();
   void promptChanged();
@@ -108,10 +120,25 @@ class PolicykitAgentGUI : public QObject {
 
  private:
   Q_SLOT void refreshPanelColors();
+  Q_SLOT void refreshPersonalizationTheme();
+  Q_SLOT void onPersonalizationSeedChanged(const QString& seedColor);
+  Q_SLOT void onPersonalizationVariantChanged(const QString& variant);
+  Q_SLOT void onPersonalizationPropertiesChanged(
+      const QString& interface, const QVariantMap& changed,
+      const QStringList& invalidated);
+  void subscribePersonalizationTheme();
+  bool updateSeedColor(const QString& raw);
+  bool updateVariant(const QString& raw);
+  void applyPersonalizationTheme();
   void show();
 
   QVariantMap m_panelColors;
   quint64 m_themeRequest = 0;
+  QString m_seedColor;
+  QString m_variant = QStringLiteral("tonal-spot");
+  QVariantMap m_lightSeedColors;
+  QVariantMap m_darkSeedColors;
+  quint64 m_personalizationRequest = 0;
   QString m_message;
   QStringList m_identities;
   int m_identityIndex = -1;

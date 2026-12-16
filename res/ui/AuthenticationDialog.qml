@@ -34,6 +34,7 @@ Basic.ApplicationWindow {
   Md3Palette {
     id: md3
     panelColors: window.controller.panelColors
+    seedColors: md3.dark ? window.controller.darkSeedColors : window.controller.lightSeedColors
     dark: md3.luminance(systemPalette.window) < md3.luminance(systemPalette.windowText)
   }
 

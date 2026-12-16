@@ -61,11 +61,22 @@
 #include <memory>
 #include <utility>
 
+#include "src/materialpalette.h"
+
 namespace {
 
 const auto panelService = QStringLiteral("cc.charofstring.HuskyPanel");
 const auto themePath = QStringLiteral("/cc/charofstring/HuskyPanel/Theme");
 const auto themeInterface = QStringLiteral("cc.charofstring.HuskyPanel.Theme");
+const auto personalizationService =
+    QStringLiteral("org.flake.PersonalizationManager");
+const auto personalizationPath =
+    QStringLiteral("/org/flake/PersonalizationManager");
+const auto personalizationInterface =
+    QStringLiteral("org.flake.PersonalizationManager");
+const auto propertiesInterface =
+    QStringLiteral("org.freedesktop.DBus.Properties");
+constexpr int personalizationCallTimeoutMs = 30000;
 using PanelColors = QMap<QString, QString>;
 
 }  // namespace
@@ -94,6 +105,7 @@ PolicykitAgentGUI::PolicykitAgentGUI() {
     connect(watcher, &QDBusServiceWatcher::serviceOwnerChanged, this,
             &PolicykitAgentGUI::refreshPanelColors);
     refreshPanelColors();
+    subscribePersonalizationTheme();
   } else {
     qWarning().noquote() << component.errorString();
   }
@@ -134,6 +146,132 @@ void PolicykitAgentGUI::refreshPanelColors() {
               emit panelColorsChanged();
             }
           });
+}
+
+void PolicykitAgentGUI::subscribePersonalizationTheme() {
+  auto bus = QDBusConnection::sessionBus();
+  if (!bus.isConnected()) return;
+
+  // Subscribe before fetching, so an update that happens while the initial
+  // request is in flight is not lost.
+  bus.connect(personalizationService, personalizationPath,
+              personalizationInterface, QStringLiteral("SeedChanged"), this,
+              SLOT(onPersonalizationSeedChanged(QString)));
+  bus.connect(personalizationService, personalizationPath,
+              personalizationInterface, QStringLiteral("VariantChanged"), this,
+              SLOT(onPersonalizationVariantChanged(QString)));
+  bus.connect(personalizationService, personalizationPath, propertiesInterface,
+              QStringLiteral("PropertiesChanged"), this,
+              SLOT(onPersonalizationPropertiesChanged(QString, QVariantMap,
+                                                      QStringList)));
+  auto* watcher =
+      new QDBusServiceWatcher(personalizationService, bus,
+                              QDBusServiceWatcher::WatchForOwnerChange, this);
+  connect(watcher, &QDBusServiceWatcher::serviceOwnerChanged, this,
+          &PolicykitAgentGUI::refreshPersonalizationTheme);
+  refreshPersonalizationTheme();
+}
+
+void PolicykitAgentGUI::refreshPersonalizationTheme() {
+  const auto request = ++m_personalizationRequest;
+  auto message = QDBusMessage::createMethodCall(
+      personalizationService, personalizationPath, propertiesInterface,
+      QStringLiteral("GetAll"));
+  message << personalizationInterface;
+  auto* watcher =
+      new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(
+                                      message, personalizationCallTimeoutMs),
+                                  this);
+  connect(watcher, &QDBusPendingCallWatcher::finished, this,
+          [this, request](QDBusPendingCallWatcher* call) {
+            const QDBusPendingReply<QVariantMap> reply = *call;
+            call->deleteLater();
+            if (request != m_personalizationRequest || reply.isError()) return;
+
+            const QVariantMap properties = reply.value();
+            bool updated = false;
+            if (properties.contains(QStringLiteral("SeedColor"))) {
+              updated |= updateSeedColor(
+                  properties.value(QStringLiteral("SeedColor")).toString());
+            }
+            if (properties.contains(QStringLiteral("Variant"))) {
+              updated |= updateVariant(
+                  properties.value(QStringLiteral("Variant")).toString());
+            }
+            if (updated) applyPersonalizationTheme();
+          });
+}
+
+void PolicykitAgentGUI::onPersonalizationSeedChanged(const QString& seedColor) {
+  ++m_personalizationRequest;
+  if (updateSeedColor(seedColor)) applyPersonalizationTheme();
+}
+
+void PolicykitAgentGUI::onPersonalizationVariantChanged(
+    const QString& variant) {
+  ++m_personalizationRequest;
+  if (updateVariant(variant)) applyPersonalizationTheme();
+}
+
+void PolicykitAgentGUI::onPersonalizationPropertiesChanged(
+    const QString& interface, const QVariantMap& changed,
+    const QStringList& invalidated) {
+  if (interface != personalizationInterface) return;
+
+  const bool hasProperty = changed.contains(QStringLiteral("SeedColor")) ||
+                           changed.contains(QStringLiteral("Variant"));
+  if (hasProperty) ++m_personalizationRequest;
+
+  bool updated = false;
+  if (changed.contains(QStringLiteral("SeedColor"))) {
+    updated |=
+        updateSeedColor(changed.value(QStringLiteral("SeedColor")).toString());
+  }
+  if (changed.contains(QStringLiteral("Variant"))) {
+    updated |=
+        updateVariant(changed.value(QStringLiteral("Variant")).toString());
+  }
+  if (updated) applyPersonalizationTheme();
+
+  if (invalidated.contains(QStringLiteral("SeedColor")) ||
+      invalidated.contains(QStringLiteral("Variant"))) {
+    refreshPersonalizationTheme();
+  }
+}
+
+bool PolicykitAgentGUI::updateSeedColor(const QString& raw) {
+  const QString text = raw.trimmed();
+  if (text.isEmpty()) {
+    if (m_seedColor.isEmpty()) return false;
+    m_seedColor.clear();
+    return true;
+  }
+  if (!QColor::isValidColorName(text)) return false;
+  QColor color = QColor::fromString(text);
+  if (!color.isValid()) return false;
+  color.setAlpha(255);
+  const QString normalized = color.name(QColor::HexRgb);
+  if (normalized == m_seedColor) return false;
+  m_seedColor = normalized;
+  return true;
+}
+
+bool PolicykitAgentGUI::updateVariant(const QString& raw) {
+  const QString canonical = CanonicalColorVariant(raw);
+  if (canonical.isEmpty() || canonical == m_variant) return false;
+  m_variant = canonical;
+  return true;
+}
+
+void PolicykitAgentGUI::applyPersonalizationTheme() {
+  if (const QColor seed = QColor::fromString(m_seedColor); seed.isValid()) {
+    m_lightSeedColors = GenerateMaterialPalette(seed, m_variant, false);
+    m_darkSeedColors = GenerateMaterialPalette(seed, m_variant, true);
+  } else {
+    m_lightSeedColors.clear();
+    m_darkSeedColors.clear();
+  }
+  emit personalizationThemeChanged();
 }
 
 void PolicykitAgentGUI::begin(const QString& message,

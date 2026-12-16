@@ -22,6 +22,14 @@ Files: .husky/*
 Copyright: 2026 CharOfString
 License: LGPL-2.1+
 
+Files: lib/material-color-utilities/*
+Copyright: 2022 Google LLC
+License: Apache-2.0
+
+Files: lib/abseil-cpp/*
+Copyright: 2017 The Abseil Authors
+License: Apache-2.0
+
 License: LGPL-2.1+
  This program or library may be redistributed or modified under the terms of
  the GNU Lesser General Public License as published by the Free Software
@@ -29,3 +37,19 @@ License: LGPL-2.1+
  .
  On Debian systems the full text is available in
  /usr/share/common-licenses/LGPL-2.1.
+
+License: Apache-2.0
+ Licensed under the Apache License, Version 2.0 (the "License"); you may not
+ use this file except in compliance with the License. You may obtain a copy of
+ the License at
+ .
+     http://www.apache.org/licenses/LICENSE-2.0
+ .
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+ WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+ License for the specific language governing permissions and limitations under
+ the License.
+ .
+ On Debian systems the full text is available in
+ /usr/share/common-licenses/Apache-2.0.

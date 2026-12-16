@@ -6,6 +6,12 @@ module(
 
 bazel_dep(name = "rules_cc", version = "0.2.30")
 bazel_dep(name = "rules_shell", version = "0.10.0")
+bazel_dep(name = "abseil-cpp", version = "head")
+
+local_path_override(
+    module_name = "abseil-cpp",
+    path = "lib/abseil-cpp",
+)
 
 system_deps = use_extension("//bazel:system_deps.bzl", "system_deps")
 use_repo(system_deps, "system_deps")
