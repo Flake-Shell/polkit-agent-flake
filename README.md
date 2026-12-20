@@ -43,6 +43,20 @@ cd arch
 makepkg --syncdeps --cleanbuild
 ```
 
+On FreeBSD 15 (amd64), install the build dependencies from the `latest`
+package repository, then run the build from the checkout root. The package
+uses the version in `arch/PKGBUILD` and is written to `dist/`.
+
+```sh
+# Install build dependencies as root
+pkg install bazel9 bash pkgconf python3 libqt6xdg polkit polkit-qt-1-qt6 qt6-base qt6-declarative qt6-tools qt6-wayland
+
+./build-freebsd
+
+# Install the generated package as root
+pkg add dist/polkit-agent-flake-*-freebsd15-amd64.pkg
+```
+
 ## Usage
 
 Add this command to your graphical session's startup script after the

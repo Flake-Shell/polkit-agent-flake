@@ -9,3 +9,4 @@ build
 /debian/polkit-agent-flake/
 /debian/*.debhelper.log
 /debian/*.substvars
+/dist/
